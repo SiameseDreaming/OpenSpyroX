@@ -1,7 +1,7 @@
 #pragma once
 #include "route.h"
 #ifdef ROUTE_routeB
-#include "../../include/spyro_state.h"
+#include "../../build/upstream/include/spyro_state.h"
 static int idle_route(unsigned move){
     return move==SPYRO_ST_IDLE || move==SPYRO_ST_FIDGET_0 ||
            (move>=SPYRO_ST_FIDGET_1 && move<=SPYRO_ST_FIDGET_8);

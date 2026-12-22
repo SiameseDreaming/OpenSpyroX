@@ -13,7 +13,6 @@ cat host-build/travel_worker.c damage.inc >host-build/combat_worker.c
 python3 input_hook.py
 python3 menus.py
 cat host-build/menu_worker.c serializer.inc | sed \
-    -e 's@../upstream/open-spyro/include/pad_buttons.h@../include/pad_buttons.h@g' \
     -e 's@host-build/fast/@projection/@g' -e 's/run216_/run_live_/g' >"$out/translated.c"
 python3 native_spu.py "$src/external/psyz"
 python3 mix/build.py

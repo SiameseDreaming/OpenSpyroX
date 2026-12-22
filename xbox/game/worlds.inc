@@ -5,12 +5,12 @@
 #include <stdint.h>
 #include <string.h>
 #include <math.h>
-#include "../../include/gamestate.h"
-#include "../../include/level_id.h"
-#include "../../include/spyro_state.h"
+#include "../../build/upstream/include/gamestate.h"
+#include "../../build/upstream/include/level_id.h"
+#include "../../build/upstream/include/spyro_state.h"
 enum {ACTOR_TYPE_LEVEL_EXIT=9, ACTOR_TYPE_HOME_TALKER=187, ACTOR_TYPE_GNASTY_GNORC=161, ACTOR_TYPE_VAULT_TIMER=217};
-#include "../../include/actor_cutscene.h"
-#include "../../include/actor_modes.h"
+#include "../../build/upstream/include/actor_cutscene.h"
+#include "../../build/upstream/include/actor_modes.h"
 extern unsigned save_enabled_live;
 extern int xbox_memory_guest_valid(uint64_t,uint64_t);
 extern uint8_t *xbox_memory_guest_checked(uint64_t,uint64_t);

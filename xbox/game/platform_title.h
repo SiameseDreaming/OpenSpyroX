@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include "budget_budget.h"
 #include "platform_card.h"
-#include "../../include/pad_buttons.h"
+#include "../../build/upstream/include/pad_buttons.h"
 #include "platform_session.h"
 /* Count queries and waits independently of the per-wait bound. */
 #undef XBOX_sync_MAX_TOTAL_CALLS

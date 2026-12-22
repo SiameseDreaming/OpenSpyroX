@@ -1,7 +1,8 @@
 # OpenSpyroX Alpha
 
-OpenSpyroX brings *Spyro the Dragon* (1998) to the original Xbox. It builds on
-[open-spyro](https://github.com/theMagicalKarp/open-spyro) and adds native Xbox
+OpenSpyroX brings *Spyro the Dragon* (1998) to the original Xbox. The game code comes from
+[open-spyro by theMagicalKarp and contributors](https://github.com/theMagicalKarp/open-spyro).
+This port adds native Xbox
 rendering, optional interpolated presentation, widescreen support, controller
 rumble and Xbox profile saves.
 
@@ -101,7 +102,17 @@ establish Xbox frame pacing, audible quality or visual correctness.
 
 ## Source and attribution
 
-- `include/` contains shared game interfaces.
+The build reads the shared game interfaces and native data loader header directly
+from [this revision of open-spyro](https://github.com/theMagicalKarp/open-spyro/tree/6f64e44ba28746121c8816b9862a0b620e74bf03).
+Git fetches it into the ignored `build/upstream/` directory. The commit is
+pinned in [source_commit.txt](xbox/upstream/source_commit.txt) so changes to
+upstream's default branch do not change the build.
+
+To run host tests independently, use `bash xbox/tests/smoke.sh`. The first
+run fetches the pinned source if needed. It requires no disc or Xbox SDK.
+Keep local edits outside the upstream checkout. The build stops if the
+revision or tracked source differs from the pin.
+
 - `xbox/game/` contains the Xbox frontend, shaders and integration code.
 - `xbox/renderer/` handles native rendering and interpolation.
 - `xbox/codegen/`, `xbox/translation/` and `xbox/assets/` generate local build inputs.

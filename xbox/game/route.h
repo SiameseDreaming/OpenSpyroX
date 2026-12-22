@@ -1,8 +1,8 @@
 #pragma once
-#include "../../include/save_menu.h"
-#include "../../include/gamestate.h"
-#include "../../include/pad_buttons.h"
-#include "../../include/spyro_state.h"
+#include "../../build/upstream/include/save_menu.h"
+#include "../../build/upstream/include/gamestate.h"
+#include "../../build/upstream/include/pad_buttons.h"
+#include "../../build/upstream/include/spyro_state.h"
 
 /* Called only after Quick Start accepts an edge. RT+B is the scene tour. */
 static inline int selectRoute_run(unsigned keys,int connected,int sceneTrigger){

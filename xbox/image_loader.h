@@ -2,7 +2,7 @@
 #define SPYRO_XBOX_IMAGE_LOADER_H
 #include <stdint.h>
 #include "psx_memory_xbox.h"
-#include "data_image.h" /* copied from upstream in ./prepare.sh */
+#include "data_image.h"
 typedef struct SpyroLoadReport {
     uint32_t ranges;
     uint32_t bytes;

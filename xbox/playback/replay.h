@@ -1,7 +1,7 @@
 #pragma once
 #include <string.h>
-#include "../../include/gamestate.h"
-#include "../../include/pad_buttons.h"
+#include "../../build/upstream/include/gamestate.h"
+#include "../../build/upstream/include/pad_buttons.h"
 #include "inputs.inc"
 static const unsigned reference_replay[]={
 #include "../artisans/reference.inc"

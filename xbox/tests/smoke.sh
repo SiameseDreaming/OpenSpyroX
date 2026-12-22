@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export ASAN_OPTIONS=detect_leaks=0 PYTHONDONTWRITEBYTECODE=1
+bash upstream/checkout.sh
 mkdir -p host-build
 flags=(-Wall -Werror -O1 -fsanitize=address,undefined -fno-sanitize-recover=all)
 cc "${flags[@]}" -pthread tests/queue.c -o host-build/queue

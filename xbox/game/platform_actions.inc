@@ -1,6 +1,6 @@
 /* Worker drives the game's own digital pad state just before the update.
  * No actor, position, progress or rescue state is written by this test. */
-#include "../../include/pad_buttons.h"
+#include "../../build/upstream/include/pad_buttons.h"
 enum { MOVE_live=1,FIGHT_live,RESCUE_TEST_live, ACTION_CAP_live=2048 };
 unsigned actions_enabled_live,drive_live;
 typedef struct {

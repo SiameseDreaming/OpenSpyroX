@@ -1,4 +1,4 @@
-#include "../../include/gamestate.h"
+#include "../../build/upstream/include/gamestate.h"
 #define TRIAL_live_OWNER
 #include "platform_trial.h"
 #include "platform_native.h"

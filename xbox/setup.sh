@@ -1,24 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-rev=$(cat xbox/upstream/source_commit.txt)
 up=build/upstream
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$PWD/build/uv}"
 export XBOX_ASSETS="$PWD/build/local-assets"
 unset PYTHONOPTIMIZE
 python3 xbox/assets/core_pack.py --check "$1"
 "${ASSET_PYTHON:-python3}" -c 'import cv2, numpy'
-if [[ ! -e "$up/.git" ]]; then
-    git init -q "$up"
-    git -C "$up" remote add origin https://github.com/theMagicalKarp/open-spyro.git
-fi
-if ! git -C "$up" rev-parse --verify -q HEAD >/dev/null; then
-    git -C "$up" fetch --depth=1 origin "$rev"
-    git -C "$up" checkout --detach "$rev"
-fi
+bash xbox/upstream/checkout.sh
 (
     cd "$up"
-    [[ $(git rev-parse HEAD) == "$rev" ]] || { echo "Expected upstream $rev" >&2; exit 1; }
     for sub in external/{psyz,tomlc17,imgui,implot}; do
         if [[ ! -e "$sub/.git" ]]; then git submodule update --init "$sub"; fi
         [[ $(git -C "$sub" rev-parse HEAD) == "$(git rev-parse "HEAD:$sub")" ]] || exit 1

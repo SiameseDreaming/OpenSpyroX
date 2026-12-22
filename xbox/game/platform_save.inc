@@ -41,8 +41,8 @@ static uint32_t crc_save_live(const Profile_live *v){
     return ~c;
 }
 #include <stddef.h>
-#include "../../include/save_game.h"
-#include "../../include/level_id.h"
+#include "../../build/upstream/include/save_game.h"
+#include "../../build/upstream/include/level_id.h"
 static int valid_game_live(const uint8_t *g){
     if(g[0]!='S' || g[1]!='C' || g[2]<0x11 || g[2]>0x13 || g[3]!=1)return 0;
     for(unsigned i=0;i<3;i++){

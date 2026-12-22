@@ -1,6 +1,6 @@
 /* Compiled into the checked translation. Only the original pause update and
  * draw call these helpers. The host can dismiss the page at a parked yield. */
-#include "../upstream/open-spyro/include/pad_buttons.h"
+#include "../../build/upstream/include/pad_buttons.h"
 extern unsigned cheat_open_live;
 static unsigned cheat_row216,confirm216,yes216,applied216;
 static const char *const choices216[]={"99 LIVES","OPEN WORLDS","CREDITS","HEAL SPARX","SUPERFLAME"};

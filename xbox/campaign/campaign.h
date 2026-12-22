@@ -1,5 +1,5 @@
 #pragma once
-#include "../../include/pad_buttons.h"
+#include "../../build/upstream/include/pad_buttons.h"
 typedef struct {
     unsigned late,active,done,error,ticks,level,state,visits,returns,rides,flights,bosses,endings,credits,loads;
     unsigned visited[35],completed[35];

@@ -11,7 +11,7 @@ OUTPUT_DIR = bin
 SRCS = $(CURDIR)/audio.c $(CURDIR)/platform_native.c $(CURDIR)/main.c $(CURDIR)/campaign.c $(CURDIR)/memory_wrap.c $(CURDIR)/loader_wrap.c $(CURDIR)/scalar_wrap.c $(CURDIR)/memory_adapter_wrap.c $(CURDIR)/platform_module_wrap.c $(CURDIR)/platform_imports_wrap.c $(CURDIR)/platform_gpu.c $(CURDIR)/platform_texture.c $(CURDIR)/platform_decode.c
 SHADER_OBJS = vs.inl ps.inl actor.inl native.inl tex_vs.inl tex_ps.inl
 NXDK_SDL = y
-NXDK_CFLAGS += -DX_resident_RESIDENT -DX_live_ATLAS_COST -DX_live_SUBPIXEL -DX_live_TALL -DX_live_SHARED_FLAME -DX_live_LIVE_VIEW -DX_live_DIRECT_TEXTURES -DX_live_DIRTY_TILES -I$(abspath $(CURDIR)/../../build/native) -I$(CURDIR)/.. -I$(CURDIR)/../upstream -I$(abspath $(CURDIR)/../../build/native-tools/wasm2c-runtime) -O2
+NXDK_CFLAGS += -DX_resident_RESIDENT -DX_live_ATLAS_COST -DX_live_SUBPIXEL -DX_live_TALL -DX_live_SHARED_FLAME -DX_live_LIVE_VIEW -DX_live_DIRECT_TEXTURES -DX_live_DIRTY_TILES -I$(abspath $(CURDIR)/../../build/native) -I$(CURDIR)/.. -I$(abspath $(CURDIR)/../../build/upstream/src/native/host) -I$(abspath $(CURDIR)/../../build/native-tools/wasm2c-runtime) -O2
 include $(NXDK_DIR)/Makefile
 
 # Link the actual Open-Spyro game, GOT, data-image, and wasm2c runtime objects.
