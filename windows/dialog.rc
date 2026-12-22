@@ -1,0 +1,27 @@
+#include <windows.h>
+#include "dialog.h"
+1 24 "app.manifest"
+ID_TEMPLATE RCDATA "template.dat"
+ID_MAIN DIALOGEX 0,0,350,226
+STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "OpenSpyroX Builder"
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "OpenSpyroX    /    ALPHA", -1, 13, 10, 315, 13
+    LTEXT "Choose your US Spyro the Dragon disc dump (SCUS-94228).", -1, 13, 26, 324, 13
+    LTEXT "CUE file", -1, 13, 50, 48, 13
+    EDITTEXT ID_CUE, 65, 47, 212, 17, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", ID_FIND_CUE, 284, 46, 53, 19
+    LTEXT "BIN file", -1, 13, 75, 48, 13
+    EDITTEXT ID_BIN, 65, 72, 212, 17, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", ID_FIND_BIN, 284, 71, 53, 19
+    LTEXT "Save in", -1, 13, 100, 48, 13
+    EDITTEXT ID_DEST, 65, 97, 212, 17, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", ID_FIND_DEST, 284, 96, 53, 19
+    LTEXT "Creates a new OpenSpyroX folder. Allow 3 GB of free space.", -1, 13, 120, 324, 13
+    CONTROL "", ID_PROGRESS, "msctls_progress32", WS_CHILD | WS_VISIBLE, 13, 143, 324, 9
+    LTEXT "Select the CUE first to find its BIN automatically.", ID_STATUS, 13, 159, 324, 25
+    PUSHBUTTON "Open folder", ID_OPEN, 13, 193, 78, 22, WS_DISABLED
+    DEFPUSHBUTTON "Build game", IDOK, 179, 193, 80, 22
+    PUSHBUTTON "Close", IDCANCEL, 266, 193, 71, 22
+END

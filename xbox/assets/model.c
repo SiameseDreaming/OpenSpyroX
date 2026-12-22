@@ -22,6 +22,7 @@ void ha_gte_command(uint32_t op){
 }
 void ha_bad_jump(const char*a,uint32_t b,uint32_t d){abort();}
 #include "pose.inc"
+#ifndef BUILDER_POSE
 int main(int argc,char **argv){
     if(fread(ram,1,2097152,stdin)!=2097152)return 1;
     memset(ram+0x78a58+24,0,15);
@@ -30,3 +31,4 @@ int main(int argc,char **argv){
     ha_RasterizeSpyroModel(&r,0x80023ac4u);
     return 1;
 }
+#endif

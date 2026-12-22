@@ -1,0 +1,11 @@
+#define ID_MAIN 100
+#define ID_TEMPLATE 101
+#define ID_CUE 110
+#define ID_BIN 111
+#define ID_DEST 112
+#define ID_FIND_CUE 120
+#define ID_FIND_BIN 121
+#define ID_FIND_DEST 122
+#define ID_STATUS 130
+#define ID_PROGRESS 131
+#define ID_OPEN 132

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "pack_assets.h"
-#define REQUIRE(x) do{if(!(x)){fprintf(stderr,"Asset conversion failed at line %d\n",__LINE__);exit(1);}}while(0)
+#define REQUIRE(x) do{if(!(x)){fprintf(stderr,"Asset conversion failed at line %d\n",__LINE__);return 0;}}while(0)
 static void decode_pack(Audio_pack *a,const uint8_t *src){
     static const int f[4]={0,60,115,98},g[4]={0,0,-52,-55};
     memcpy(a->after,a->before,16);
@@ -26,10 +26,11 @@ static Block_pack block;
 static Audio_pack audio;
 static int32_t history[256][256][4];
 static unsigned previous[256][256];
-int main(int argc,char **argv){
-    REQUIRE(argc==4 && __BYTE_ORDER__==__ORDER_LITTLE_ENDIAN__);
-    FILE *in=fopen(argv[1],"rb"),*out=fopen(argv[2],"wb"),*pcm=fopen(argv[3],"wb");
-    REQUIRE(in && out && pcm);
+/* The caller owns the three streams. Only one conversion may run at a time. */
+int convert_pack(FILE *in,FILE *out,FILE *pcm,void (*progress)(unsigned)){
+    REQUIRE(__BYTE_ORDER__==__ORDER_LITTLE_ENDIAN__);
+    memset(history,0,sizeof history);
+    memset(previous,0,sizeof previous);
     header.magic=0x38373158;header.version=1;header.length=length_pack(0);
     memcpy(header.sha,disc_pack,32);
     REQUIRE(!fseek(in,37*2352+24,SEEK_SET) && fread(header.toc,2048,1,in)==1);
@@ -39,6 +40,7 @@ int main(int argc,char **argv){
     REQUIRE(fwrite(&header,HEAD_PACK,1,pcm)==1);
     unsigned decoded=0;
     for(unsigned n=0;n<PAGES_PACK;n++){
+        if(progress && !(n%128))progress(n);
         memset(&block,0,sizeof block);block.page=n;
         for(unsigned j=0;j<16;j++){
             unsigned i=n*16+j;
@@ -64,7 +66,17 @@ int main(int argc,char **argv){
         block.checksum=check_pack((uint8_t*)&block+256,BLOCK_PACK-256);
         REQUIRE(fwrite(&block,BLOCK_PACK,1,out)==1);
     }
-    REQUIRE(fgetc(in)==EOF && feof(in) && !fclose(in) && !fclose(out) && !fclose(pcm));
-    printf("Packed %u sectors and decoded %u stereo XA sectors\n",SECTORS_PACK,decoded);
+    REQUIRE(fgetc(in)==EOF && feof(in) && !ferror(in));
     REQUIRE(decoded==181767);
+    return 1;
 }
+#ifndef BUILDER_PACK
+int main(int argc,char **argv){
+    if(argc!=4)return 1;
+    FILE *in=fopen(argv[1],"rb"),*out=fopen(argv[2],"wb"),*pcm=fopen(argv[3],"wb");
+    if(!in || !out || !pcm)return 1;
+    int ok=convert_pack(in,out,pcm,NULL);
+    if(fclose(in) || fclose(out) || fclose(pcm))return 1;
+    return ok?0:1;
+}
+#endif

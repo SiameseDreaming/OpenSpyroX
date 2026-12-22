@@ -10,6 +10,24 @@ completion, extended stability and every gameplay interaction remain unverified.
 Audio underruns and some level and balloon rendering fallbacks remain under
 investigation. A successful build does not establish hardware performance.
 
+## Windows builder
+
+If you have `OpenSpyroX-Builder.exe`, run it on 64-bit Windows. The builder
+works offline. You do not need to install a compiler, Python, WSL or nxdk.
+
+1. Browse for your US **SCUS-94228** CUE. Keep the original BIN beside it
+   with the filename specified in the CUE. Check the automatically selected BIN.
+2. Choose an existing local folder under **Save in** with at least 3 GB free.
+   The builder creates an **OpenSpyroX** subfolder and refuses to replace one.
+3. Click **Build game**. Wait for verification, then click **Open folder**.
+4. Copy the entire new folder to a writable location on your original Xbox.
+   Launch `default.xbe` normally. Back up any existing saves before testing.
+
+The builder supports the single-track disc revision described below. It
+reconstructs the Xbox executable locally using the verified disc. The Windows
+edition uses alternate lettering for the optional cinematic reflections.
+See [builder development and tests](windows/README.md) for packaging details.
+
 ## Build from source
 
 Use Linux x86-64 with paths without spaces. You need a configured
