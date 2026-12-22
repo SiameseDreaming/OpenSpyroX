@@ -25,7 +25,7 @@ Captured on an original Xbox in widescreen. Select an image to view it at full s
   </tr>
   <tr>
     <td><a href="docs/screenshots/icy-platforms.png"><img src="docs/screenshots/icy-platforms.png" alt="Spyro facing a series of icy platforms under a starry sky" width="100%"></a></td>
-    <td><a href="docs/screenshots/toasty-boss.png"><img src="docs/screenshots/toasty-boss.png" alt="Spyro facing Toasty and his scythe at sunset" width="100%"></a></td>
+    <td><a href="docs/screenshots/toasty-boss.png"><img src="docs/screenshots/shemp-boss.png" alt="Spyro facing Shemp and his scythe at sunset" width="100%"></a></td>
   </tr>
 </table>
 
