@@ -21,7 +21,7 @@ static int checkDisk_qa(void *vm,unsigned addr,unsigned char *buf){
     if(!valid_game_live(p->game))return 0;
     for(unsigned j=0;j<2;j++){
         int status=readPath_qa(scratchProfiles[j],&readback_qa);
-        if(status==-2 || (status==1 && memcmp(readback_qa.game+4,"QA_qa",5)))return 0;
+        if(status==-2 || (status==1 && memcmp(readback_qa.game+4,p->game+4,5)))return 0;
         if(status==1)prior_qa|=1u<<j;
     }
     /* Retain the first generation while simulating a torn second write. */

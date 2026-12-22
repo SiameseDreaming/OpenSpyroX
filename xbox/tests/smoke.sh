@@ -18,3 +18,12 @@ done
 cc -I. -Isoundtrack soundtrack/input_test.c -Wall -Werror -O2 -o host-build/input
 host-build/input
 python3 tests/test_results.py
+cc "${flags[@]}" -Wno-unused-function tests/profile.c -o host-build/profile
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+import tempfile
+with tempfile.TemporaryDirectory() as work:
+    subprocess.run([Path('host-build/profile').resolve()], cwd=work, check=True)
+PY
+python3 tests/test_disc.py

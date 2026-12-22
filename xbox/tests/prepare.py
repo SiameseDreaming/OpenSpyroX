@@ -1,25 +1,25 @@
-"""Import only the pinned private build inputs into an extracted source tree."""
-import hashlib
+"""Generate Xbox sources from the pinned native build and a verified US disc."""
 from pathlib import Path
 import shutil
+import subprocess
 import sys
+import tempfile
 
-def prepare(source, dest):
-    copies = []
-    for line in Path(__file__).with_name('inputs.sha256').read_text().splitlines():
-        digest, name = line.split()
-        src, dst = source/name, dest/name
-        for f in (src, dst) if dst.exists() else (src,):
-            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
-                raise ValueError(f'Missing or different input {f}')
-        if not dst.exists():
-            copies.append((src,dst))
-    for src,dst in copies:
-        dst.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(src,dst)
-    print(f'Checked prepared inputs, imported {len(copies)} files')
+xbox = Path(__file__).resolve().parents[1]
+build = xbox.parent / 'build'
+upstream = build / 'upstream'
+out = xbox / 'host-build'
+sys.path.insert(0, str(xbox / 'assets'))
+from core_pack import pack
 
 if __name__ == '__main__':
-    if len(sys.argv)!=2:
-        sys.exit('Usage: python3 xbox/tests/prepare.py /path/to/prepared/project')
-    prepare(Path(sys.argv[1]).resolve(),Path(__file__).resolve().parents[2])
+    cue = Path(sys.argv[1]).absolute()
+    assets = build / 'local-assets'
+    if not assets.exists():
+        pack(cue, assets)
+    subprocess.run(["sha256sum", "-c", xbox/"tests/packs.sha256"], cwd=assets, check=True)
+    subprocess.run([sys.executable, xbox/'assets/index.py'], check=True)
+    with tempfile.TemporaryDirectory(dir=build) as work:
+        generator = shutil.copytree(xbox/'codegen', Path(work)/'generator')
+        subprocess.run(['bash', 'generate.sh', upstream, out], cwd=generator, check=True)
+        subprocess.run(['bash', xbox/'assets/generate.sh', upstream, cue, out], cwd=work, check=True)

@@ -30,7 +30,7 @@ GAME_CORE_OBJS := $(GAME_BUILD)/game_worker.obj \
 main.exe: $(GAME_CORE_OBJS)
 
 $(GAME_BUILD)/game_worker.obj:
-	@test -s "$@" || { echo "Restore the prepared worker object first"; exit 1; }
+	@test -s "$@" || { echo "Run xbox/build.sh with a retail CUE first"; exit 1; }
 
 # CXBE uses a shared sample ID. Keep dashboard saves stable across revisions.
 .PHONY: profile_identity
