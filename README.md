@@ -10,6 +10,25 @@ completion, extended stability and every gameplay interaction remain unverified.
 Audio underruns and some level and balloon rendering fallbacks remain under
 investigation. A successful build does not establish hardware performance.
 
+## Screenshots
+
+Captured on an original Xbox in widescreen. Select an image to view it at full size.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/title-screen.png"><img src="docs/screenshots/title-screen.png" alt="Spyro on the title screen with mountains behind him" width="100%"></a></td>
+    <td width="50%"><a href="docs/screenshots/artisans-home.png"><img src="docs/screenshots/artisans-home.png" alt="Spyro and Sparx in the Artisans homeworld" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/dragon-treasure-room.png"><img src="docs/screenshots/dragon-treasure-room.png" alt="A crystallized dragon surrounded by gems and treasure chests" width="100%"></a></td>
+    <td><a href="docs/screenshots/flight-over-the-viaduct.png"><img src="docs/screenshots/flight-over-the-viaduct.png" alt="Spyro flying towards a train crossing a viaduct" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/icy-platforms.png"><img src="docs/screenshots/icy-platforms.png" alt="Spyro facing a series of icy platforms under a starry sky" width="100%"></a></td>
+    <td><a href="docs/screenshots/toasty-boss.png"><img src="docs/screenshots/toasty-boss.png" alt="Spyro facing Toasty and his scythe at sunset" width="100%"></a></td>
+  </tr>
+</table>
+
 ## Original Xbox controls
 
 Launch `default.xbe` to play. **L3** and **R3**
