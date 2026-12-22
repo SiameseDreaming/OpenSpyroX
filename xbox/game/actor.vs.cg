@@ -1,0 +1,11 @@
+struct Input { float4 p:POSITION; float4 col:DIFFUSE; float4 uv:TEXCOORD; };
+struct Output { float4 p:POSITION; float4 col:COLOR; float4 uv:TEXCOORD0; };
+Output main(Input v, uniform float4x4 viewport)
+{
+    Output o;
+    o.p = mul(float4(v.p.xy,0,1),viewport);
+    o.p.z = v.uv.z;
+    o.uv = float4(v.uv.xy,0,1);
+    o.col = v.col;
+    return o;
+}

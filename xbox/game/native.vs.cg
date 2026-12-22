@@ -1,0 +1,11 @@
+struct Input { float4 p:POSITION; float4 col:DIFFUSE; float4 uv:TEXCOORD; };
+struct Output { float4 p:POSITION; float4 col:COLOR; float4 uv:TEXCOORD0; };
+Output main(Input v, uniform float4 sx, uniform float4 sy, uniform float4 depth, uniform float4 z, uniform float4 visibility)
+{
+    Output o;
+    float inv = 1.0 / dot(v.p,depth);
+    o.p = float4(dot(v.p,sx)*inv,dot(v.p,sy)*inv,dot(v.p,z)*inv,1);
+    o.uv = float4(v.uv.xy*inv,0,inv);
+    o.col = float4(v.col.rgb, dot(v.p,visibility));
+    return o;
+}

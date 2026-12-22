@@ -1,0 +1,23 @@
+/* pass per-vertex texture coordinates to NV2A texture stage 0.
+   Uses the same viewport constant and position convention as the colour shader. */
+struct vIn {
+    float4 color    : DIFFUSE;
+    float4 tex      : TEXCOORD;
+    float4 position : POSITION;
+};
+struct vOut {
+    float4 col  : COLOR;
+    float4 pos  : POSITION;
+    float4 tex0 : TEXCOORD0;
+};
+vOut main(vIn I, uniform float4x4 m_viewport)
+{
+    vOut result;
+    float4 position = mul(float4(I.position.xyz, 1.0f), m_viewport);
+    position.xyz = position.xyz / position.w;
+    result.col = I.color;
+    result.pos = position;
+    // Stage 0 divides by Q. The existing 3-float attribute supplies W=1.
+    result.tex0 = float4(I.tex.xyz, I.tex.w + I.tex.z);
+    return result;
+}

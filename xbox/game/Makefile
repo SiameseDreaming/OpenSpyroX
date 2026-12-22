@@ -1,0 +1,39 @@
+NXDK_CFLAGS += -ffile-prefix-map=$(abspath $(CURDIR)/../..)=.
+NXDK_CFLAGS += -DCD_FILM_disc
+NXDK_LDFLAGS += -wrap:wasm_rt_trap
+NXDK_LDFLAGS += -wrap:xbox_memory_guest_valid
+NXDK_LDFLAGS += -wrap:xbox_memory_guest_checked
+NXDK_LDFLAGS += -map:$(CURDIR)/openspyro.map
+# Separate build directory: does not overwrite the original XBE.
+XBE_TITLE = Spyro\ the\ Dragon
+NXDK_DIR ?= $(abspath $(CURDIR)/../../../nxdk)
+OUTPUT_DIR = bin
+SRCS = $(CURDIR)/audio.c $(CURDIR)/platform_native.c $(CURDIR)/main.c $(CURDIR)/campaign.c $(CURDIR)/memory_wrap.c $(CURDIR)/loader_wrap.c $(CURDIR)/scalar_wrap.c $(CURDIR)/memory_adapter_wrap.c $(CURDIR)/platform_module_wrap.c $(CURDIR)/platform_imports_wrap.c $(CURDIR)/platform_gpu.c $(CURDIR)/platform_texture.c $(CURDIR)/platform_decode.c
+SHADER_OBJS = vs.inl ps.inl actor.inl native.inl tex_vs.inl tex_ps.inl
+NXDK_SDL = y
+NXDK_CFLAGS += -DX_resident_RESIDENT -DX_live_ATLAS_COST -DX_live_SUBPIXEL -DX_live_TALL -DX_live_SHARED_FLAME -DX_live_LIVE_VIEW -DX_live_DIRECT_TEXTURES -DX_live_DIRTY_TILES -I$(abspath $(CURDIR)/../../build/native) -I$(CURDIR)/.. -I$(CURDIR)/../upstream -I$(abspath $(CURDIR)/../../build/native-tools/wasm2c-runtime) -O2
+include $(NXDK_DIR)/Makefile
+
+# Link the actual Open-Spyro game, GOT, data-image, and wasm2c runtime objects.
+# nxdk/Makefile constructs its main.exe prerequisites while it is included,
+# so appending to OBJS *after* the include does NOT add objects to the link.
+# Instead, add another prerequisite-only rule. GNU make merges prerequisites,
+# and nxdk's recipe uses $^, which includes these additional objects.
+# Importantly, this does NOT put generated prebuilt objects into nxdk's
+# `make clean` list; they remain preserved for subsequent build iterations.
+GAME_BUILD := $(abspath $(CURDIR)/../host-build)
+GAME_CORE_OBJS := $(GAME_BUILD)/game_worker.obj \
+                  $(GAME_BUILD)/spyro_w_got.obj \
+                  $(GAME_BUILD)/data_image.obj \
+                  $(GAME_BUILD)/platform_wasm_rt_impl.obj \
+                  $(GAME_BUILD)/platform_wasm_rt_mem_impl.obj
+main.exe: $(GAME_CORE_OBJS)
+
+$(GAME_BUILD)/game_worker.obj:
+	@test -s "$@" || { echo "Restore the prepared worker object first"; exit 1; }
+
+# CXBE uses a shared sample ID. Keep dashboard saves stable across revisions.
+.PHONY: profile_identity
+all: profile_identity
+profile_identity: $(OUTPUT_DIR)/default.xbe
+	python3 title_id.py
