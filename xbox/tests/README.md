@@ -14,7 +14,7 @@ save identity. Launching it normally can access your saves. Only the assisted
 campaign uses isolated QA files.
 
 Run `bash xbox/build.sh` to switch back to release. The public executable
-remains at `xbox/game/bin/default.xbe`. The Windows builder rejects developer
+remains at `xbox/game/bin/default.xbe`. The browser builder rejects developer
 executables.
 
 ## Assisted campaign

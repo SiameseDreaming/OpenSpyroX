@@ -53,23 +53,22 @@ are used. To skip the opening cinematic, press **A** or **Start**.
 **Hold Start and Back together for 1.5 seconds to reboot the console.**
 Save first. Back by itself suppresses gameplay input.
 
-## Windows builder
+## Browser builder
 
-If you have `OpenSpyroX-Builder.exe`, run it on 64-bit Windows. The builder
-works offline. You do not need to install a compiler, Python, WSL or nxdk.
+[Open the OpenSpyroX Builder](https://siamesedreaming.github.io/OpenSpyroX/)
+in a regular desktop Chrome or Edge window. Allow 8 GB of free space for
+temporary files, the ZIP and extraction. Private browsing may limit storage.
 
-1. Browse for your US **SCUS-94228** CUE. Keep the original BIN beside it
-   with the filename specified in the CUE. Check the automatically selected BIN.
-2. Choose an existing local folder under **Save in** with at least 3 GB free.
-   The builder creates an **OpenSpyroX** subfolder and refuses to replace one.
-3. Click **Build game**. Wait for verification, then click **Open folder**.
-4. Copy the entire new folder to a writable location on your original Xbox.
-   Launch `default.xbe` normally. Back up any existing saves before testing.
+1. Select your own US **SCUS-94228** BIN and the matching single-track
+   MODE2/2352 CUE. The BIN filename must match the name in the CUE.
+2. Click **Build Xbox files**. Keep the tab open while the browser checks
+   the disc and verifies all four outputs locally. Your disc stays on your device.
+3. Download and extract **OpenSpyroX.zip**. Back up existing saves.
+4. Copy the entire **OpenSpyroX** folder to a writable location on your
+   homebrew-enabled original Xbox. Launch `default.xbe` normally.
 
-The builder supports the single-track disc revision described below. It
-reconstructs the Xbox executable locally using the verified disc. The Windows
-edition uses alternate lettering for the optional cinematic reflections.
-See [builder development and tests](windows/README.md) for packaging details.
+The browser edition uses alternate lettering for the optional cinematic
+reflections. See [builder development and tests](web/README.md).
 
 ## Build from source
 
@@ -123,7 +122,7 @@ changes. Repeat the full command with the CUE after generator or input changes.
 If pack verification fails, move the existing `build/local-assets/` directory
 aside before rebuilding.
 
-The default build and Windows builder start the game directly. See
+The default build and browser builder start the game directly. See
 [developer builds and Xbox validation](xbox/tests/README.md) for the separate
 test configuration.
 
@@ -163,5 +162,5 @@ companies has authorized, sponsored or endorsed this project.
 *Spyro the Dragon*, Xbox and all associated names, characters, logos and
 assets belong to their respective rights holders. The repository does not
 include the original game disc image or the converted game and audio packs.
-You must supply your own supported disc dump. Both the Windows builder and
+You must supply your own supported disc dump. Both the browser builder and
 the source build process that dump locally.

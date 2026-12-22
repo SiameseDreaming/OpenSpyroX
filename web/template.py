@@ -7,7 +7,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 generated = root/'xbox/host-build'
-out = root/'build/windows'
+out = root/'build/web'
 out.mkdir(parents=True, exist_ok=True)
 image = bytearray(Path(sys.argv[1]).read_bytes())
 if image[:4] != b'XBEH' or b'Surprise.pcm' in image:

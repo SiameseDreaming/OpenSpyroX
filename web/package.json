@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
