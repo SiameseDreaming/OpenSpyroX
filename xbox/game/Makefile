@@ -7,7 +7,15 @@ NXDK_LDFLAGS += -map:$(CURDIR)/openspyro.map
 # Separate build directory: does not overwrite the original XBE.
 XBE_TITLE = Spyro\ the\ Dragon
 NXDK_DIR ?= $(abspath $(CURDIR)/../../../nxdk)
+XBOX_BUILD ?= release
+ifeq ($(XBOX_BUILD),dev)
+OUTPUT_DIR = ../host-build/dev
+NXDK_CFLAGS += -DOPENSPYROX_DEV
+else ifeq ($(XBOX_BUILD),release)
 OUTPUT_DIR = bin
+else
+$(error XBOX_BUILD must be release or dev)
+endif
 SRCS = $(CURDIR)/audio.c $(CURDIR)/platform_native.c $(CURDIR)/main.c $(CURDIR)/campaign.c $(CURDIR)/memory_wrap.c $(CURDIR)/loader_wrap.c $(CURDIR)/scalar_wrap.c $(CURDIR)/memory_adapter_wrap.c $(CURDIR)/platform_module_wrap.c $(CURDIR)/platform_imports_wrap.c $(CURDIR)/platform_gpu.c $(CURDIR)/platform_texture.c $(CURDIR)/platform_decode.c
 SHADER_OBJS = vs.inl ps.inl actor.inl native.inl tex_vs.inl tex_ps.inl
 NXDK_SDL = y
@@ -29,6 +37,13 @@ GAME_CORE_OBJS := $(GAME_BUILD)/game_worker.obj \
                   $(GAME_BUILD)/platform_wasm_rt_mem_impl.obj
 main.exe: $(GAME_CORE_OBJS)
 
+# nxdk shares main.obj between configurations and does not track flag changes.
+.PHONY: check_build_mode
+$(CURDIR)/main.obj: $(GAME_BUILD)/launch-mode
+$(GAME_BUILD)/launch-mode: check_build_mode
+	@mkdir -p "$(GAME_BUILD)"
+	@echo "$(XBOX_BUILD)" | cmp -s - "$@" || echo "$(XBOX_BUILD)" > "$@"
+
 $(GAME_BUILD)/game_worker.obj:
 	@test -s "$@" || { echo "Run xbox/build.sh with a retail CUE first"; exit 1; }
 
@@ -36,4 +51,4 @@ $(GAME_BUILD)/game_worker.obj:
 .PHONY: profile_identity
 all: profile_identity
 profile_identity: $(OUTPUT_DIR)/default.xbe
-	python3 title_id.py
+	python3 title_id.py "$<"

@@ -1,7 +1,8 @@
 """Set a stable homebrew identity after cxbe, without touching other builds."""
 from pathlib import Path
 import struct
-p=Path(__file__).resolve().parent/'bin/default.xbe'
+import sys
+p=Path(sys.argv[1])
 b=bytearray(p.read_bytes())
 def word(i):
     return struct.unpack_from('<I',b,i)[0]

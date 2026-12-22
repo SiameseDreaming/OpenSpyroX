@@ -9,7 +9,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def check_image(data):
+def check_image(data, *, developer=False):
     def word(offset):
         return struct.unpack_from('<I', data, offset)[0]
 
@@ -30,14 +30,18 @@ def check_image(data):
                 f'Invalid section {i} memory')
         last_file, last_mem = start+stored, addr-base+length
     require(last_mem == size, 'Inconsistent declared load size')
-    for marker in (b'OPENSPYROX ALPHA   QUICK START', b'L3+B INPUT CHECK   ADD LT FOR FAIRY REPLAY',
-                   b'alpha,%u,', b'ProfileA.osv', b'ProfileB.osv', b'XBOX HARD DISK',
-                   b'Data.pak', b'Audio.pak', b'Data178.pak', b'Audio178.pak',
-                   b'Campaign.csv', b'L3+R3+B ASSISTED CAMPAIGN'):
+    for marker in (b'QUICK START', b'L3+B INPUT CHECK', b'L3+R3+B ASSISTED CAMPAIGN',
+                   b'NATIVE TERRAIN TOUR', b'R3+START LEGACY'):
+        require((marker in data) == developer, f'Wrong build configuration for {marker!r}')
+    for marker in (b'ProfileA.osv', b'ProfileB.osv', b'XBOX HARD DISK',
+                   b'Data.pak', b'Audio.pak', b'Data178.pak', b'Audio178.pak'):
         require(marker in data, f'Missing marker {marker!r}')
-    for name in ('Gameplay','Scenes','PlayScenes','Models','Tour','Bench','Raw','Route','Audio'):
-        ext = 'txt' if name == 'Audio' else 'csv'
-        require(f'D:\\{name}.{ext}'.encode() in data, f'Missing {name} export')
+    if developer:
+        for marker in (b'alpha,%u,', b'Campaign.csv'):
+            require(marker in data, f'Missing marker {marker!r}')
+        for name in ('Gameplay','Scenes','PlayScenes','Models','Tour','Bench','Raw','Route','Audio'):
+            ext = 'txt' if name == 'Audio' else 'csv'
+            require(f'D:\\{name}.{ext}'.encode() in data, f'Missing {name} export')
     return size
 
 def check_map(text):

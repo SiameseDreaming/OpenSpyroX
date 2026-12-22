@@ -28,3 +28,7 @@ with tempfile.TemporaryDirectory() as work:
     subprocess.run([Path('host-build/profile').resolve()], cwd=work, check=True)
 PY
 python3 tests/test_disc.py
+cc "${flags[@]}" tests/startup.c -o host-build/startup
+host-build/startup
+cc "${flags[@]}" -DOPENSPYROX_DEV tests/startup.c -o host-build/startup-dev
+host-build/startup-dev

@@ -416,7 +416,9 @@ static uint64_t excluded_mixer;
 #include "../native_hot.inc"
 #undef CLOCK_live
 #include "platform_picker.inc"
+#ifdef OPENSPYROX_DEV
 #include "platform_quick.h"
+#endif
 unsigned boot_level_live,boot_fly_live;
 #include "platform_motion.h"
 #include "platform_tour.inc"
@@ -792,10 +794,12 @@ int main(void) {
     unsigned audioBoot_audio=0,audioSaved_audio=0;
     if (SDL_NumJoysticks() > 0 && SDL_IsGameController(0))
         pad = SDL_GameControllerOpen(0);
+    int booting=1,warming=0,choose_live=0;
+#ifdef OPENSPYROX_DEV
     /* Give SDL time to enumerate a held R3 for Quick Start. */
     DWORD launch_time=GetTickCount();
-    int booting=1,warming=0,choose_live=0;
     Quick_live quick={0};
+#endif
     unsigned stick_pad=0,click_pad=0;
     while (1) {
         SDL_Event event;
@@ -1018,9 +1022,11 @@ int main(void) {
             choose_live=boot_start(choose_live,b[SDL_CONTROLLER_BUTTON_RIGHTSTICK],b[SDL_CONTROLLER_BUTTON_BACK]);
             if(choose_live==MANUAL_start || !main_report.ok){
                 booting=0;
+#ifdef OPENSPYROX_DEV
             }else if((DWORD)(GetTickCount()-launch_time)<500u){
                 pb_wait_for_vbl();
                 continue;
+#endif
             }else{
                 int action=boot_action(xbox_guest_report()->step);
                 if(action==BOOT_INIT || action==BOOT_ADVANCE){
@@ -1032,6 +1038,7 @@ int main(void) {
                 }
                 if(action==BOOT_LAUNCH && !choose_live){
                     game_world=enabled_motion=1;
+#ifdef OPENSPYROX_DEV
                 }else if(action==BOOT_LAUNCH && choose_live){
                     unsigned keys=(b[SDL_CONTROLLER_BUTTON_RIGHTSTICK]?PAD_R1:0) |
                         (b[SDL_CONTROLLER_BUTTON_LEFTSTICK]?PAD_L1:0) |
@@ -1104,6 +1111,7 @@ int main(void) {
                     if(actions_enabled_live || lab_mode)detail_choice_live=BENCH_MAX_live; /* session only */
                     if(campaignState.late)boot_level_live=60;
                     boot_fly_live=boot_level_live?600u:0u;
+#endif
                 }
                 booting=0;
                 if(action==BOOT_LAUNCH){

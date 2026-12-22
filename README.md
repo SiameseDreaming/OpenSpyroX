@@ -2,14 +2,37 @@
 
 OpenSpyroX brings *Spyro the Dragon* (1998) to the original Xbox. The game code comes from
 [open-spyro by theMagicalKarp and contributors](https://github.com/theMagicalKarp/open-spyro).
-This port adds native Xbox
-rendering, optional interpolated presentation, widescreen support, controller
-rumble and Xbox profile saves.
+This port adds native Xbox rendering, optional interpolated presentation,
+widescreen support, controller rumble and Xbox profile saves.
 
 **Alpha status** — Assisted testing covers all 35 levels. Unaided campaign
 completion, extended stability and every gameplay interaction remain unverified.
 Audio underruns and some level and balloon rendering fallbacks remain under
 investigation. A successful build does not establish hardware performance.
+
+## Original Xbox controls
+
+Launch `default.xbe` to play. **L3** and **R3**
+mean pressing the left or right stick straight down until it clicks.
+
+| Xbox input | Action |
+| --- | --- |
+| Left stick or D-pad | Move Spyro or navigate menus |
+| A | Jump. Press again in the air to glide. Confirm menu selections. |
+| B | Breathe fire |
+| Hold X | Charge |
+| Y | Hold while standing still to look around. Press while gliding to drop. |
+| White / Black | Roll left / right |
+| Left / right trigger | Rotate the camera left / right |
+| Start | Start the game or open the pause menu |
+| L3 | Open the inventory |
+| R3 | Toggle frame interpolation during gameplay |
+
+The left stick sends digital directions. The D-pad takes priority when both
+are used. To skip the opening cinematic, press **A** or **Start**.
+
+**Hold Start and Back together for 1.5 seconds to reboot the console.**
+Save first. Back by itself suppresses gameplay input.
 
 ## Windows builder
 
@@ -81,24 +104,9 @@ changes. Repeat the full command with the CUE after generator or input changes.
 If pack verification fails, move the existing `build/local-assets/` directory
 aside before rebuilding.
 
-## Xbox validation
-
-Launch normally without holding buttons to play. To run the **assisted**
-campaign, hold the right stick button (R3) during launch. Release it at
-Quick Start. Hold both stick buttons together and press B. Leave the triggers
-released. This mode uses disposable QA files and exercises scripted progression,
-combat, travel, flights, endings and save recovery. It does not prove that
-a player can complete the campaign unaided.
-
-Collect `Campaign.csv`, `Checks.txt`, `TraceA.csv`, `TraceB.csv`, `Native.txt`,
-`AudioStart.txt` and `Audio.txt` from one full run in a separate folder.
-
-```bash
-python3 xbox/tests/results.py /path/to/exports
-```
-
-The validator rejects incomplete runs and audio starvation. Host tests cannot
-establish Xbox frame pacing, audible quality or visual correctness.
+The default build and Windows builder start the game directly. See
+[developer builds and Xbox validation](xbox/tests/README.md) for the separate
+test configuration.
 
 ## Source and attribution
 
@@ -122,3 +130,19 @@ Retain the upstream [CC0 notice](LICENSE) and individual source notices.
 [PsyZ](https://github.com/Xeeynamo/psyz), nxdk, the wasm2c runtime, game data
 and third-party media have separate terms. Keep generated assets, disc images,
 recordings, personal profiles, logs and build products out of Git.
+
+## Project notice
+
+OpenSpyroX is an unofficial, fan-made port for the original Xbox. It builds
+on the preservation, research and educational work of the
+[open-spyro project](https://github.com/theMagicalKarp/open-spyro).
+
+OpenSpyroX is independent of Sony Interactive Entertainment, Insomniac Games,
+Microsoft and their respective subsidiaries and affiliates. None of these
+companies has authorized, sponsored or endorsed this project.
+
+*Spyro the Dragon*, Xbox and all associated names, characters, logos and
+assets belong to their respective rights holders. The repository does not
+include the original game disc image or the converted game and audio packs.
+You must supply your own supported disc dump. Both the Windows builder and
+the source build process that dump locally.
