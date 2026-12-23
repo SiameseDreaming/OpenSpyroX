@@ -21,6 +21,7 @@ form.onsubmit = event => {
         message.textContent = text;
     }
     try {
+        const emulator = form.elements.format.value === 'xemu';
         const bin = form.elements.bin.files[0];
         const cue = form.elements.cue.files[0];
         for (const field of form.elements) field.disabled = true;
@@ -31,14 +32,17 @@ form.onsubmit = event => {
         worker.onerror = () => finish('Builder stopped. Check available memory and reload the page.');
         worker.onmessage = ({data}) => {
             if (data.error) return finish(data.error);
-            if (data.zip) {
-                download.href = URL.createObjectURL(data.zip);
+            if (data.output) {
+                download.href = URL.createObjectURL(data.output);
+                download.download = emulator ? 'OpenSpyroX-xemu.iso' : 'OpenSpyroX.zip';
+                download.textContent = 'Download ' + download.download + ' (2.34 GB)';
                 download.hidden = false;
+                if (emulator) return finish('All four files verified. Open the ISO in xemu with Machine → Load Disc, then reset.');
                 return finish('All four files verified. Extract the ZIP and copy the OpenSpyroX folder to your Xbox.');
             }
             progress.value = data.percent;
             message.textContent = data.text;
         };
-        worker.postMessage({bin, cue});
+        worker.postMessage({bin, cue, emulator});
     } catch (error) { finish(error.message); }
 };

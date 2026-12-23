@@ -10,7 +10,7 @@
   h1 { font-size:1.6rem; margin:0 }
   label,input { display:block; margin:.4rem 0; max-width:100% }
   label { font-weight:600; margin-top:1.25rem }
-  input,button { font:inherit }
+  input,button,select { font:inherit }
   button,::file-selector-button { cursor:pointer; padding:.45rem .85rem }
   button { margin-top:1.4rem; font-weight:600 }
   progress { width:100%; margin-top:1rem }
@@ -19,12 +19,17 @@
 <main>
   <h1>OpenSpyroX Builder</h1>
   <p>Select your own US copy of Spyro the Dragon (SCUS-94228, single track). Your files stay on this device.</p>
-  <p>Use a regular desktop Chrome or Edge window, outside private browsing. Allow 8 GB of free space for temporary files, the ZIP and extraction.</p>
+  <p>Use a regular desktop Chrome or Edge window, outside private browsing. Allow 8 GB of free space for temporary files and output.</p>
   <form>
     <label for="bin">Disc image (.bin)</label>
     <input type="file" id="bin" accept=".bin" required>
     <label for="cue">Cue sheet (.cue)</label>
     <input type="file" id="cue" accept=".cue" required>
+    <label for="format">Build for</label>
+    <select id="format">
+      <option value="xbox">Original Xbox (.zip)</option>
+      <option value="xemu">xemu (.iso)</option>
+    </select><br>
     <button>Build Xbox files</button>
   </form>
   <progress max="100" value="0" hidden aria-label="Build progress"></progress>

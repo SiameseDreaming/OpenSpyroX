@@ -10,6 +10,8 @@ completion, extended stability and every gameplay interaction remain unverified.
 Audio underruns and some level and balloon rendering fallbacks remain under
 investigation. A successful build does not establish hardware performance.
 
+[Build for original Xbox or xemu](https://siamesedreaming.github.io/OpenSpyroX/) · [Installation instructions](#browser-builder)
+
 ## Screenshots
 
 Captured on an original Xbox in widescreen. Select an image to view it at full size.
@@ -57,15 +59,26 @@ Save first. Back by itself suppresses gameplay input.
 
 [Open the OpenSpyroX Builder](https://siamesedreaming.github.io/OpenSpyroX/)
 in a regular desktop Chrome or Edge window. Allow 8 GB of free space for
-temporary files, the ZIP and extraction. Private browsing may limit storage.
+temporary files and output. Private browsing may limit storage.
 
 1. Select your own US **SCUS-94228** BIN and the matching single-track
    MODE2/2352 CUE. The BIN filename must match the name in the CUE.
-2. Click **Build Xbox files**. Keep the tab open while the browser checks
-   the disc and verifies all four outputs locally. Your disc stays on your device.
-3. Download and extract **OpenSpyroX.zip**. Back up existing saves.
-4. Copy the entire **OpenSpyroX** folder to a writable location on your
-   homebrew-enabled original Xbox. Launch `default.xbe` normally.
+2. Choose **Original Xbox (.zip)** or **xemu (.iso)** under **Build for**.
+3. Click **Build Xbox files** and keep the tab open until all four files
+   are verified. The browser processes your disc locally.
+
+**Original Xbox** — Extract `OpenSpyroX.zip`. Back up your saves and copy
+the entire OpenSpyroX folder to a writable location on your homebrew-enabled
+Xbox. Launch `default.xbe` normally.
+
+**xemu** — Download `OpenSpyroX-xemu.iso`. In a [configured xemu](https://xemu.app/docs/required-files/)
+installation, select **Machine → Load Disc**, choose the downloaded ISO and
+select **Machine → Reset**. The ISO is already in Xbox disc format (XISO).
+Use this option for emulator audio even if you already have the Xbox ZIP.
+
+The xemu executable uses stereo PCM and unmutes the emulated AC97 mixer.
+Boot and sound were confirmed on xemu 0.8.141 for Windows with the test
+executable. Extended gameplay and save persistence in xemu remain unverified.
 
 The browser edition uses alternate lettering for the optional cinematic
 reflections. See [builder development and tests](web/README.md).
@@ -122,7 +135,13 @@ changes. Repeat the full command with the CUE after generator or input changes.
 If pack verification fails, move the existing `build/local-assets/` directory
 aside before rebuilding.
 
-The default build and browser builder start the game directly. See
+For the emulator executable, run `XBOX_BUILD=xemu bash xbox/build.sh`
+after a successful full build. The output is `xbox/host-build/xemu/default.xbe`.
+Use it in place of the hardware executable when creating an XISO with
+[extract-xiso](https://github.com/XboxDev/extract-xiso) and the three
+generated data files. Keep all four at the root of the image.
+
+Both public targets start the game directly. See
 [developer builds and Xbox validation](xbox/tests/README.md) for the separate
 test configuration.
 

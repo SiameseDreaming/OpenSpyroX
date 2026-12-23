@@ -3,7 +3,8 @@ import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
 const [bin, cue, output] = process.argv.slice(2);
-assert(output, 'Expected BIN CUE output.zip');
+assert(output && /\.(zip|iso)$/.test(output), 'Expected BIN CUE output.zip or output.iso');
+const emulator = output.endsWith('.iso');
 const browser = await chromium.launchPersistentContext('', {headless:true});
 try {
     const page = await browser.newPage();
@@ -13,13 +14,16 @@ try {
         assert.equal(url.origin, 'https://builder.test');
         assert.equal(route.request().method(), 'GET');
         const file = url.pathname.slice(1);
-        assert(['index.html','worker.js','app.js','converter.wasm'].includes(file));
+        assert(['index.html','worker.js','app.js',emulator ? 'xemu.wasm' : 'converter.wasm'].includes(file));
         requests.push(file);
         return route.fulfill({path:resolve('build/site', file)});
     });
     page.on('pageerror', console.error);
     page.on('console', m => console.log(m.text()));
     await page.goto('https://builder.test/index.html');
+    const format = page.locator('#format');
+    assert.equal(await format.inputValue(), 'xbox');
+    if (emulator) await format.selectOption('xemu');
     const button = page.locator('button');
     const status = page.getByRole('status');
     async function run(image, sheet) {
@@ -49,8 +53,12 @@ try {
     assert.match(await status.textContent(), /four files verified/);
     const download = page.waitForEvent('download');
     await page.locator('#download').click();
-    await (await download).saveAs(resolve(output));
-    console.log('Downloaded ZIP', requests);
+    const file = await download;
+    assert.equal(file.suggestedFilename(), emulator ? 'OpenSpyroX-xemu.iso' : 'OpenSpyroX.zip');
+    await file.saveAs(resolve(output));
+    await format.selectOption(emulator ? 'xbox' : 'xemu');
+    assert(await page.locator('#download').isHidden());
+    console.log('Downloaded', file.suggestedFilename(), requests);
 } finally {
     await browser.close();
 }

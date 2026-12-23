@@ -1,3 +1,4 @@
+import {xiso} from './xiso.js';
 import {sha256} from '@noble/hashes/sha256';
 import {bytesToHex} from '@noble/hashes/utils';
 import {Zip, ZipPassThrough} from 'fflate';
@@ -33,9 +34,9 @@ class Pack {
     }
 }
 
-async function archive(files) {
+async function archive(files, emulator) {
     const parts = [];
-    const zip = new Zip((err, data) => {
+    const zip = !emulator && new Zip((err, data) => {
         if (err) throw err;
         parts.push(new Blob([data]));
     });
@@ -43,22 +44,23 @@ async function archive(files) {
     const total = files.reduce((sum, [,,chunks]) => sum + chunks.length, 0);
     for (const [name, expected, chunks] of files) {
         const hash = sha256.create();
-        const entry = new ZipPassThrough('OpenSpyroX/' + name);
-        zip.add(entry);
+        const entry = zip && new ZipPassThrough('OpenSpyroX/' + name);
+        if (zip) zip.add(entry);
         for (let i = 0; i < chunks.length; i++) {
             const bytes = new Uint8Array(await chunks[i].arrayBuffer());
-            chunks[i] = null;
+            if (zip) chunks[i] = null;
             hash.update(bytes);
-            entry.push(bytes, i === chunks.length - 1);
+            if (zip) entry.push(bytes, i === chunks.length - 1);
             if (++done % 8 === 0) status('Verifying ' + name, 60 + 39 * done / total);
         }
         if (bytesToHex(hash.digest()) !== expected) throw Error(name + ' failed verification.');
     }
+    if (emulator) return xiso(files.map(([name,,chunks]) => [name, new Blob(chunks)]));
     zip.end();
     return new Blob(parts, {type:'application/zip'});
 }
 
-async function build({bin, cue}) {
+async function build({bin, cue, emulator}) {
     if (cue.size > 16384) throw Error('CUE file is too large.');
     const match = /^\s*FILE\s+"([^"\\/:\0\r\n]+)"\s+BINARY\s+TRACK\s+01\s+MODE2\/2352\s+INDEX\s+01\s+00:00:00\s*$/i.exec(await cue.text());
     if (!match) throw Error('Use the original single-track MODE2/2352 CUE.');
@@ -66,7 +68,7 @@ async function build({bin, cue}) {
         throw Error('Select the BIN named in the CUE.');
     status('Loading the converter…', 1);
     const packs = [new Pack(), new Pack()];
-    const response = await fetch('converter.wasm');
+    const response = await fetch(emulator ? 'xemu.wasm' : 'converter.wasm');
     if (!response.ok) throw Error('Could not load the converter. Reload and try again.');
     // The converter uses only memory streams. Deny real file descriptors.
     const badFd = () => 8;
@@ -97,15 +99,15 @@ async function build({bin, cue}) {
     if (!wasm.convert(ptr)) throw Error('Conversion failed. No ZIP was created.');
     const image = new Uint8Array(wasm.memory.buffer, ptr + bin.size, wasm.imageSize());
     return archive([
-        ['default.xbe', hashes.XBE, [new Blob([image])]],
+        ['default.xbe', emulator ? hashes.xemu : hashes.XBE, [new Blob([image])]],
         ['SCUS-94228.cue', hashes.Cue, [new Blob([cueText])]],
         ['Data.pak', hashes.Data, packs[0].finish()],
         ['Audio.pak', hashes.Audio, packs[1].finish()]
-    ]);
+    ], emulator);
 }
 
 onmessage = async event => {
-    try { postMessage({zip:await build(event.data)}); }
+    try { postMessage({output:await build(event.data)}); }
     catch (error) {
         postMessage({error:error.name === 'NotReadableError'
             ? 'Could not read disc or temporary files. Use a regular browser window, check free space and reselect both files.'

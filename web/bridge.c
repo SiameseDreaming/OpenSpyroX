@@ -7,7 +7,11 @@
 #include "layout.h"
 #include <string.h>
 static const uint8_t base[] = {
+#ifdef OPENSPYROX_XEMU
+#embed "../build/web-xemu/template.dat"
+#else
 #embed "../build/web/template.dat"
+#endif
 };
 _Static_assert(sizeof(base) == IMAGE_SIZE, "template size");
 

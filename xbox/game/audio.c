@@ -35,9 +35,12 @@
 #define AUDIO_IRQ 6
 
 static volatile unsigned int analogBufferCount;
+#ifndef OPENSPYROX_XEMU
 static volatile unsigned int digitalBufferCount;
 static bool analogDrained;
 static bool digitalDrained;
+#endif
+
 
 static KINTERRUPT InterruptObject;
 static KDPC DPCObject;
@@ -77,6 +80,16 @@ static BOOLEAN __stdcall ISR(PKINTERRUPT Interrupt, PVOID ServiceContext)
 	volatile unsigned char *pb = (unsigned char *)pac97device->mmio;
 
 	unsigned char analogInterrupt = pb[0x116];
+#ifdef OPENSPYROX_XEMU
+	// xemu consumes PCM descriptors but never completes S/PDIF.
+	if (analogInterrupt) {
+		pb[0x116] = 0xFF;
+		if ((analogInterrupt & 8) && analogBufferCount) {
+			--analogBufferCount;
+			KeInsertQueueDpc(&DPCObject, NULL, NULL);
+		}
+	}
+#else
 	unsigned char digitalInterrupt = pb[0x176];
 
 	bool waitCompleted = false;
@@ -123,6 +136,7 @@ static BOOLEAN __stdcall ISR(PKINTERRUPT Interrupt, PVOID ServiceContext)
 		//(fpu=floating point unit, i.e the coprocessor executing floating point opcodes)
 		KeInsertQueueDpc(&DPCObject,NULL,NULL); //calls user callback soon
 	}
+#endif
 
 	return TRUE;
 }
@@ -192,10 +206,16 @@ void XAudioInit(int sampleSizeInBits, int numChannels, XAudioCallback callback, 
 	while(pb[0x11B] & (1 << 1))
 		;
 
+#ifdef OPENSPYROX_XEMU
+	// The emulated AC97 codec defaults to muted master and PCM channels.
+	*(volatile unsigned short *)(pb + 0x02) = 0;
+	*(volatile unsigned short *)(pb + 0x18) = 0x0808;
+#else
 	// reset bus master registers for digital output
 	pb[0x17B] = (1 << 4) | (1 << 3) | (1 << 2) | (1 << 1);
 	while(pb[0x17B] & (1 << 1))
 		;
+#endif
 
 	// clear all interrupts
 	pb[0x116] = 0xFF;
@@ -203,19 +223,25 @@ void XAudioInit(int sampleSizeInBits, int numChannels, XAudioCallback callback, 
 
 	// tell the audio chip where it should look for the descriptors
 	unsigned int pcmAddress = (unsigned int)&pac97device->pcmOutDescriptor[0];
+#ifndef OPENSPYROX_XEMU
 	unsigned int spdifAddress = (unsigned int)&pac97device->pcmSpdifDescriptor[0];
+#endif
 	pac97device->mmio[0x100>>2] = 0;  // no PCM input
 	pac97device->mmio[0x110>>2] = MmGetPhysicalAddress((void *)pcmAddress);
+#ifndef OPENSPYROX_XEMU
 	pac97device->mmio[0x170>>2] = MmGetPhysicalAddress((void *)spdifAddress);
+#endif
 
 	// default to being silent...
 	XAudioPause();
 
 	// reset buffer status
 	analogBufferCount = 0;
+#ifndef OPENSPYROX_XEMU
 	digitalBufferCount = 0;
 	analogDrained = false;
 	digitalDrained = false;
+#endif
 	
 	// Register our ISR
 	vector = HalGetInterruptVector(AUDIO_IRQ, &irql);
@@ -239,7 +265,9 @@ void XAudioPlay(void)
 	AC97_DEVICE *pac97device = &ac97Device;
 	volatile unsigned char *pb = (unsigned char *)pac97device->mmio;
 	pb[0x11B] = 0x1d; // PCM out - run, allow interrupts
+#ifndef OPENSPYROX_XEMU
 	pb[0x17B] = 0x1d; // PCM out - run, allow interrupts
+#endif
 }
 
 // tell the chip it is paused.
@@ -274,11 +302,13 @@ void XAudioProvideSamples(unsigned char *buffer, unsigned short bufferLength, in
 	pb[0x115] = pac97device->nextDescriptor; // set last active descriptor
 	analogBufferCount++;
 
+#ifndef OPENSPYROX_XEMU
 	pac97device->pcmSpdifDescriptor[pac97device->nextDescriptor].bufferStartAddress    = address;
 	pac97device->pcmSpdifDescriptor[pac97device->nextDescriptor].bufferLengthInSamples = wordCount;
 	pac97device->pcmSpdifDescriptor[pac97device->nextDescriptor].bufferControl         = bufferControl;
 	pb[0x175] = pac97device->nextDescriptor; // set last active descriptor
 	digitalBufferCount++;
+#endif
 
 	// increment to the next buffer descriptor (rolling around to 0 once you get to 31)
 	pac97device->nextDescriptor = (pac97device->nextDescriptor + 1) % 32;
