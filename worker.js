@@ -1,4 +1,63 @@
 (() => {
+  // web/xiso.js
+  function xiso(files) {
+    const sector = 2048;
+    const root = 264;
+    const header = new Uint8Array((root + 1) * sector);
+    const view = new DataView(header.buffer);
+    const text = (offset, value) => header.set(new TextEncoder().encode(value), offset);
+    const parts = [header];
+    let cursor = root * sector;
+    let nextSector = root + 1;
+    header.fill(255, cursor);
+    function directory(entries) {
+      if (!entries.length) return 0;
+      const mid = Math.floor(entries.length / 2);
+      const [name, file] = entries[mid];
+      const pos = cursor;
+      cursor += Math.ceil((14 + name.length) / 4) * 4;
+      if (cursor > header.length || !/^[A-Za-z0-9.-]{1,255}$/.test(name))
+        throw Error("Unsupported Xbox directory entry.");
+      view.setUint32(pos + 4, nextSector, true);
+      view.setUint32(pos + 8, file.size, true);
+      header[pos + 12] = 32;
+      header[pos + 13] = name.length;
+      text(pos + 14, name);
+      const sectors2 = Math.ceil(file.size / sector);
+      parts.push(file, new Uint8Array(sectors2 * sector - file.size).fill(255));
+      nextSector += sectors2;
+      view.setUint16(pos, directory(entries.slice(0, mid)), true);
+      view.setUint16(pos + 2, directory(entries.slice(mid + 1)), true);
+      return (pos - root * sector) / 4;
+    }
+    directory(files.toSorted(([a], [b]) => a.toUpperCase() < b.toUpperCase() ? -1 : 1));
+    const sectors = Math.ceil(nextSector / 32) * 32;
+    parts.push(new Uint8Array((sectors - nextSector) * sector));
+    const iso = 16 * sector;
+    header[iso] = 1;
+    text(iso + 1, "CD001");
+    header[iso + 6] = 1;
+    view.setUint32(iso + 80, sectors, true);
+    view.setUint32(iso + 84, sectors);
+    for (const [offset, value] of [[120, 1], [124, 1], [128, sector]]) {
+      view.setUint16(iso + offset, value, true);
+      view.setUint16(iso + offset + 2, value);
+    }
+    header.fill(32, iso + 190, iso + 813);
+    for (let i2 = iso + 813; i2 < iso + 881; i2 += 17) header.fill(48, i2, i2 + 16);
+    header[iso + 881] = 1;
+    header[iso + sector] = 255;
+    text(iso + sector + 1, "CD001");
+    header[iso + sector + 6] = 1;
+    const xbox = 32 * sector;
+    text(xbox, "MICROSOFT*XBOX*MEDIA");
+    text(xbox + sector - 20, "MICROSOFT*XBOX*MEDIA");
+    view.setUint32(xbox + 20, root, true);
+    view.setUint32(xbox + 24, cursor - root * sector, true);
+    view.setBigUint64(xbox + 28, BigInt(Date.now()) * 10000n + 116444736000000000n, true);
+    return new Blob(parts, { type: "application/octet-stream" });
+  }
+
   // web/node_modules/@noble/hashes/esm/utils.js
   function isBytes(a) {
     return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
@@ -815,7 +874,7 @@
   };
 
   // build/web/hashes.json
-  var hashes_default = { Audio: "b209f672f4f2156794b26a33f54ad3cdecc745fcbd634b9e2aa94671026759e2", Data: "07cab08b4d1ff89664bbac3c12cb4fc664786b67d46dfe6506f042c1a0131c7a", Cue: "75d41495a5268f71401576b54bf138a07d202b32dde9714dbc11c5078c7d2dc9", XBE: "3d2629e67553548e461cf1c3c25e094fa31739c980b2bcc255aae3672af5369d" };
+  var hashes_default = { Audio: "b209f672f4f2156794b26a33f54ad3cdecc745fcbd634b9e2aa94671026759e2", Data: "07cab08b4d1ff89664bbac3c12cb4fc664786b67d46dfe6506f042c1a0131c7a", Cue: "75d41495a5268f71401576b54bf138a07d202b32dde9714dbc11c5078c7d2dc9", XBE: "3d2629e67553548e461cf1c3c25e094fa31739c980b2bcc255aae3672af5369d", xemu: "e76c93261449ff5d1e509e7755efe8114f1fd22d4664bc7ed4c91444b5a4becc" };
 
   // web/worker.js
   var chunkSize = 4 * 1024 * 1024;
@@ -844,9 +903,9 @@
       return this.chunks;
     }
   };
-  async function archive(files) {
+  async function archive(files, emulator) {
     const parts = [];
-    const zip = new Zip((err2, data) => {
+    const zip = !emulator && new Zip((err2, data) => {
       if (err2) throw err2;
       parts.push(new Blob([data]));
     });
@@ -854,21 +913,22 @@
     const total = files.reduce((sum, [, , chunks]) => sum + chunks.length, 0);
     for (const [name, expected, chunks] of files) {
       const hash = sha2562.create();
-      const entry = new ZipPassThrough("OpenSpyroX/" + name);
-      zip.add(entry);
+      const entry = zip && new ZipPassThrough("OpenSpyroX/" + name);
+      if (zip) zip.add(entry);
       for (let i2 = 0; i2 < chunks.length; i2++) {
         const bytes = new Uint8Array(await chunks[i2].arrayBuffer());
-        chunks[i2] = null;
+        if (zip) chunks[i2] = null;
         hash.update(bytes);
-        entry.push(bytes, i2 === chunks.length - 1);
+        if (zip) entry.push(bytes, i2 === chunks.length - 1);
         if (++done % 8 === 0) status("Verifying " + name, 60 + 39 * done / total);
       }
       if (bytesToHex(hash.digest()) !== expected) throw Error(name + " failed verification.");
     }
+    if (emulator) return xiso(files.map(([name, , chunks]) => [name, new Blob(chunks)]));
     zip.end();
     return new Blob(parts, { type: "application/zip" });
   }
-  async function build({ bin, cue }) {
+  async function build({ bin, cue, emulator }) {
     if (cue.size > 16384) throw Error("CUE file is too large.");
     const match = /^\s*FILE\s+"([^"\\/:\0\r\n]+)"\s+BINARY\s+TRACK\s+01\s+MODE2\/2352\s+INDEX\s+01\s+00:00:00\s*$/i.exec(await cue.text());
     if (!match) throw Error("Use the original single-track MODE2/2352 CUE.");
@@ -876,7 +936,7 @@
       throw Error("Select the BIN named in the CUE.");
     status("Loading the converter\u2026", 1);
     const packs = [new Pack(), new Pack()];
-    const response = await fetch("converter.wasm");
+    const response = await fetch(emulator ? "xemu.wasm" : "converter.wasm");
     if (!response.ok) throw Error("Could not load the converter. Reload and try again.");
     const badFd = () => 8;
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {
@@ -908,15 +968,15 @@
     if (!wasm.convert(ptr)) throw Error("Conversion failed. No ZIP was created.");
     const image = new Uint8Array(wasm.memory.buffer, ptr + bin.size, wasm.imageSize());
     return archive([
-      ["default.xbe", hashes_default.XBE, [new Blob([image])]],
+      ["default.xbe", emulator ? hashes_default.xemu : hashes_default.XBE, [new Blob([image])]],
       ["SCUS-94228.cue", hashes_default.Cue, [new Blob([cueText])]],
       ["Data.pak", hashes_default.Data, packs[0].finish()],
       ["Audio.pak", hashes_default.Audio, packs[1].finish()]
-    ]);
+    ], emulator);
   }
   onmessage = async (event) => {
     try {
-      postMessage({ zip: await build(event.data) });
+      postMessage({ output: await build(event.data) });
     } catch (error) {
       postMessage({ error: error.name === "NotReadableError" ? "Could not read disc or temporary files. Use a regular browser window, check free space and reselect both files." : error.message });
     }
